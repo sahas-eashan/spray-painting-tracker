@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Spray Painting Production Tracker</title>
+<style>
+:root{--bg:#f3f6fa;--panel:#fff;--ink:#172033;--muted:#65718a;--line:#dce3ed;--blue:#2457c5;--blue2:#eaf0ff;--green:#16845b;--red:#bd3e45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 Arial,sans-serif;color:var(--ink)}
+header{background:#142544;color:white;padding:24px clamp(16px,4vw,48px)}header h1{margin:0 0 5px;font-size:clamp(22px,3vw,30px)}header p{margin:0;color:#d7e1f2}
+main{max-width:1200px;margin:24px auto;padding:0 16px 40px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+button,.tab{border:0;border-radius:9px;padding:10px 15px;font-weight:600;cursor:pointer}.tab{background:#e4eaf3;color:#263650}.tab.active{background:var(--blue);color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 3px 14px #1d35570b}
+h2{font-size:19px;margin:0 0 15px}h3{font-size:15px;margin:16px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+label{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:5px}
+input,select{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #b7c9ff;border-color:var(--blue)}
+.primary{background:var(--blue);color:#fff}.secondary{background:var(--blue2);color:var(--blue)}.danger{background:#fff0f0;color:var(--red)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.kpi{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:13px}.kpi span{display:block;color:var(--muted);font-size:12px}.kpi strong{font-size:22px;display:block;margin-top:4px}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);background:#f7f9fc}
+.table-wrap{overflow:auto}.hidden{display:none!important}.notice{padding:11px 13px;background:#fff8e8;border:1px solid #f0dfb5;border-radius:9px;color:#72551a;font-size:13px;margin-bottom:14px}
+.small{font-size:12px;color:var(--muted)}.right{text-align:right}.calculated-field input{font-weight:700;font-size:18px;color:#16845b;background:#effaf5;border:2px solid #9bd8bd}
+@media(max-width:600px){.panel{padding:15px}button,.tab{padding:10px 12px}}
+</style>
+
+<style id="colourful-theme">
+:root{
+  --bg:#eef3fb;--panel:#ffffff;--ink:#17233d;--muted:#64748b;
+  --line:#d9e2f0;--blue:#3157d5;--blue2:#e9efff;
+  --green:#12845b;--red:#c43d54;
+}
+body{
+  background:linear-gradient(135deg,#edf3ff 0%,#f7f4ff 48%,#eaf8f5 100%);
+  color:var(--ink);
+}
+header{
+  background:linear-gradient(115deg,#172b59 0%,#3157d5 55%,#7046c8 100%);
+  padding:28px clamp(16px,4vw,48px);
+  box-shadow:0 8px 24px #243e7a30;
+  position:relative;overflow:hidden;
+}
+header:after{
+  content:"";position:absolute;width:260px;height:260px;border-radius:50%;
+  right:7%;top:-150px;background:#ffffff18;
+}
+header h1{font-size:clamp(24px,3vw,32px);letter-spacing:.2px}
+header p{color:#e1e9ff}
+main{max-width:1240px}
+.tabs{gap:10px}
+.tab{
+  background:#fff;color:#43516e;border:1px solid #dce4f2;
+  box-shadow:0 2px 7px #243e7a0b;transition:.18s ease;
+}
+.tab:hover{transform:translateY(-1px);border-color:#9aafff}
+.tab.active{
+  background:linear-gradient(120deg,#3157d5,#7046c8);color:#fff;
+  border-color:transparent;box-shadow:0 5px 14px #3157d540;
+}
+.panel{
+  border:1px solid #dce5f2;border-radius:16px;
+  box-shadow:0 7px 22px #233d6b10;
+}
+.panel h2{color:#21396f}
+input,select{
+  border:1px solid #cbd7ea;background:#fbfcff;border-radius:9px;
+  transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus{
+  outline:none;border-color:#5475e8;box-shadow:0 0 0 3px #5475e822;
+}
+.primary{
+  background:linear-gradient(115deg,#3157d5,#6548c9);
+  color:#fff;box-shadow:0 4px 10px #3157d52b;
+}
+.primary:hover{filter:brightness(1.07)}
+.secondary{background:#e9efff;color:#294bb4;border:1px solid #d5e0ff}
+.danger{background:#fff0f2;color:#b4233d;border:1px solid #ffd4dc}
+.kpis{gap:13px}
+.kpi{
+  border:1px solid #dce5f2;border-radius:13px;padding:15px;
+  background:linear-gradient(145deg,#fff,#f7f9ff);
+  box-shadow:0 3px 10px #243e7a0a;
+}
+.kpi:nth-child(1){border-top:4px solid #4773e6}
+.kpi:nth-child(2){border-top:4px solid #19a477}
+.kpi:nth-child(3){border-top:4px solid #ef9b35}
+.kpi:nth-child(4){border-top:4px solid #9a62d5}
+.kpi span{color:#687895;font-weight:600}
+.kpi strong{color:#20396e}
+.calculated-field input{
+  color:#08764e;background:linear-gradient(120deg,#e5fbf1,#effcf7);
+  border:2px solid #81d6b0;box-shadow:inset 0 1px 3px #08764e10;
+}
+table{border-collapse:separate;border-spacing:0}
+th{background:#edf2ff;color:#344c86}
+th:first-child{border-top-left-radius:8px}
+th:last-child{border-top-right-radius:8px}
+td{background:#fff}
+tbody tr:nth-child(even) td{background:#f8faff}
+tbody tr:hover td{background:#f0f5ff}
+.notice{
+  background:linear-gradient(100deg,#fff8df,#fff4e9);
+  border-color:#f4d69a;color:#78521a;
+}
+.hint{color:#657695}
+.small{color:#73809a}
+button{transition:transform .15s,filter .15s,box-shadow .15s}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+@media(max-width:600px){
+  header{padding-top:22px;padding-bottom:22px}
+  .panel{border-radius:13px}
+}
+</style>
+
+<style id="audit-5s-style">
+.aud-sec h2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.aud-sec h2 small{font-size:13px;font-weight:600;color:#64748b}
+.aud-tot{margin-top:12px;padding:10px 13px;background:#eef3ff;border-radius:9px;font-size:13px;display:flex;gap:18px;flex-wrap:wrap;color:#21396f}
+.aud-tot b{font-size:15px}
+.score-sel{min-width:118px}.rem-in{min-width:200px}
+.aud-table td.ref{white-space:nowrap;font-weight:700;color:#344c86}
+.aud-table{min-width:720px}
+.pg-Good{background:#e5fbf1!important;border-color:#81d6b0!important}.pg-Medium{background:#fff6dc!important;border-color:#f0d58a!important}.pg-Bad{background:#ffe9ec!important;border-color:#f3b4be!important}
+.pct-big{font-size:30px;font-weight:800;color:#3157d5}
+@media print{header,.tabs,.notice,.actions,.small,.no-print{display:none!important}.view.hidden{display:none!important}.panel{box-shadow:none;break-inside:avoid}body{background:#fff}.aud-table{min-width:0}}
+</style>
+
+<style id="attendance-style">
+.at-Present{background:#e5fbf1!important;border-color:#81d6b0!important}.at-Absent{background:#ffe9ec!important;border-color:#f3b4be!important}.at-Leave{background:#fff6dc!important;border-color:#f0d58a!important}
+</style>
+</head>
+<body>
+<header><h1>Spray Painting Production Tracker</h1><p>Daily socket production, paint usage, wastage and paint stock control</p></header>
+<main>
+<div class="tabs">
+<button class="tab" data-tab="daily">Daily Entry</button>
+<button class="tab" data-tab="paints">Paint Register</button>
+<button class="tab" data-tab="records">Daily Records</button>
+<button class="tab" data-tab="summary">Summary &amp; Export</button>
+<button class="tab" data-tab="conversion">Paint Weight Conversion</button>
+<button class="tab" data-tab="attendance">Attendance</button>
+<button class="tab active" data-tab="audit">5S Audit</button>
+</div>
+
+<section id="daily" class="view hidden">
+<div class="notice">For weight-to-litre conversion, enter the correct density for each paint from its Technical Data Sheet (TDS) or measure it. The conversion is: litres = kilograms ÷ density (kg/L).</div>
+<div class="panel">
+<h2>Daily production and paint usage</h2>
+<div class="grid">
+<div><label for="entryDate">Date</label><input id="entryDate" type="date"></div>
+<div><label for="paintSelect">Paint name</label><select id="paintSelect"><option value="">Select paint</option><option value="ea63f664-2843-4728-bb59-1e2ecd00a614">Matt clear for Black - 293-1029</option><option value="eba14f7a-59e8-4fd6-871c-1fdf6f8deac1">1K BC Light Gold - 293-1021</option><option value="0170406c-5a0b-4a57-9beb-0e1a24382795">1K BC Bright Silver - 293-1022</option><option value="160ae09d-91dc-427e-a739-4c1d27b988a8">1K BC Carbon Grey - 293-1023</option><option value="b6282784-663f-47cc-a64e-aaabb243c4f0">1K Black Base Coat - 293-1024</option><option value="b4f25dc3-48d4-48fe-a660-50c5cf03ec5c">ESWP NC Green Thinner - 293-1084</option><option value="0815a5d7-3eae-4c44-b4d3-9ecfc557da66">CSWY Star Class 2K Paint ARIA BK Matt - 293-1089</option><option value="paint_2931028">PA TC HG Clear - 293-1028</option><option value="paint_2931040">1K BC Carbon Grey (100g) - 293-1040</option><option value="paint_2931049">Plastonol SL Carbon Black LACQ (100g) - 293-1049</option><option value="paint_2931047">Plastonol GREY 1063 Lacquer (100g) - 293-1047</option><option value="paint_2931095">2K PRIMER BLACK - 293-1095</option><option value="de653558-ab62-4a09-9552-550c504faeb2">Hardener - 293-1027</option><option value="paint_1031">LS AUTO white primer - 1031</option><option value="paint_2931083">2K HARDENER (10 ml per 500 g paint) - 293-1083</option></select></div>
+<div><label for="paintKg">Paint used for mixing (kg)</label><input id="paintKg" type="number" min="0" step="0.001" placeholder="e.g. 2.5"></div>
+<div class="calculated-field"><label for="paintLitres">Calculated paint used (litres)</label><input id="paintLitres" readonly="" placeholder="Enter weight to calculate litres"></div>
+<div><label for="socketInput">Sockets received / input (pcs)</label><input id="socketInput" type="number" min="0" step="1" placeholder="e.g. 1000"></div>
+<div><label for="socketOutput">Good sockets output (pcs)</label><input id="socketOutput" type="number" min="0" step="1" placeholder="e.g. 950"></div>
+<div><label for="socketWaste">Rejected / wasted sockets (pcs)</label><input id="socketWaste" type="number" min="0" step="1" placeholder="e.g. 50"></div>
+<div><label for="remarks">Remarks</label><input id="remarks" type="text" placeholder="Optional notes"></div>
+</div>
+<p class="hint" id="conversionHint">Choose a paint and enter the weight used. Litres will be calculated automatically.</p>
+<div class="actions"><button class="primary" id="saveDaily">Save daily record</button><button class="secondary" id="clearDaily">Clear form</button></div>
+</div>
+<div class="panel">
+<h2>Selected day's figures</h2>
+<div class="kpis">
+<div class="kpi"><span>Paint used</span><strong id="kpiLitres">0.000 L</strong></div>
+<div class="kpi"><span>Good output</span><strong id="kpiOutput">0 pcs</strong></div>
+<div class="kpi"><span>Socket wastage</span><strong id="kpiWaste">0 pcs</strong></div>
+<div class="kpi"><span>Wastage rate</span><strong id="kpiRate">0.0%</strong></div>
+</div>
+</div>
+</section>
+
+<section id="paints" class="view hidden">
+<div class="panel">
+<h2>Paint register</h2>
+<p class="hint">Select a paint and code from the supplied register. Densities are preloaded from the 180 ml sample-weight table; confirm them against the material batch before use.</p>
+<div class="grid">
+<div><label for="newBrand">Brand</label><select id="newBrand"><option value="">Select brand</option><option>AkzoNobel</option><option>FINE CHEMIVAL INDUSTRIES</option><option>Causeway</option></select></div>
+<div><label for="newPaintName">Select paint name</label><select id="newPaintName"><option value="">Select paint name</option><option value="ea63f664-2843-4728-bb59-1e2ecd00a614">Matt clear for Black</option><option value="eba14f7a-59e8-4fd6-871c-1fdf6f8deac1">1K BC Light Gold</option><option value="0170406c-5a0b-4a57-9beb-0e1a24382795">1K BC Bright Silver</option><option value="160ae09d-91dc-427e-a739-4c1d27b988a8">1K BC Carbon Grey</option><option value="b6282784-663f-47cc-a64e-aaabb243c4f0">1K Black Base Coat</option><option value="b4f25dc3-48d4-48fe-a660-50c5cf03ec5c">ESWP NC Green Thinner</option><option value="0815a5d7-3eae-4c44-b4d3-9ecfc557da66">CSWY Star Class 2K Paint ARIA BK Matt</option><option value="paint_2931028">PA TC HG Clear</option><option value="paint_2931040">1K BC Carbon Grey (100g)</option><option value="paint_2931049">Plastonol SL Carbon Black LACQ (100g)</option><option value="paint_2931047">Plastonol GREY 1063 Lacquer (100g)</option><option value="paint_2931095">2K PRIMER BLACK</option><option value="de653558-ab62-4a09-9552-550c504faeb2">Hardener</option><option value="paint_1031">LS AUTO white primer</option><option value="paint_2931083">2K HARDENER (10 ml per 500 g paint)</option></select></div>
+<div><label for="newPaintCode">Select paint code</label><select id="newPaintCode"><option value="">Select paint code</option><option value="ea63f664-2843-4728-bb59-1e2ecd00a614">293-1029</option><option value="eba14f7a-59e8-4fd6-871c-1fdf6f8deac1">293-1021</option><option value="0170406c-5a0b-4a57-9beb-0e1a24382795">293-1022</option><option value="160ae09d-91dc-427e-a739-4c1d27b988a8">293-1023</option><option value="b6282784-663f-47cc-a64e-aaabb243c4f0">293-1024</option><option value="b4f25dc3-48d4-48fe-a660-50c5cf03ec5c">293-1084</option><option value="0815a5d7-3eae-4c44-b4d3-9ecfc557da66">293-1089</option><option value="paint_2931028">293-1028</option><option value="paint_2931040">293-1040</option><option value="paint_2931049">293-1049</option><option value="paint_2931047">293-1047</option><option value="paint_2931095">293-1095</option><option value="de653558-ab62-4a09-9552-550c504faeb2">293-1027</option><option value="paint_1031">1031</option><option value="paint_2931083">293-1083</option></select></div>
+<div><label for="newDensity">Density (kg/L)</label><input id="newDensity" type="number" min="0.001" step="0.001" placeholder="e.g. 1.20"></div>
+<div><label for="newBarrelSize">Quantity in one barrel (litres)</label><input id="newBarrelSize" type="number" min="0.001" step="0.001" placeholder="e.g. 20"></div>
+<div><label for="newBarrels">Number of barrels received</label><input id="newBarrels" type="number" min="0" step="1" placeholder="e.g. 5"></div>
+<div><label for="newDate">Date barrels received</label><input id="newDate" type="date"></div>
+<div><label>Total incoming paint (litres)</label><input id="newTotalLitres" readonly="" placeholder="Barrel size × number of barrels"></div>
+</div>
+<p class="hint">Total incoming litres are calculated automatically: litres per barrel × number of barrels.</p>
+<div class="actions"><button class="primary" id="addPaint">Add paint</button></div>
+</div>
+<div class="panel"><h2>Registered paints and stock</h2><div class="table-wrap"><table><thead><tr><th>Brand</th><th>Paint name</th><th>Paint code</th><th>Sample volume (mL)</th><th>Sample weight (kg)</th><th>Density (kg/L)</th><th>Barrel size (L)</th><th>Barrels received</th><th>Date received</th><th>Total received (L)</th><th>Used (L)</th><th>Balance (L)</th><th></th></tr></thead><tbody id="paintTable"></tbody></table></div></div>
+<div class="panel">
+<h2>Record additional paint delivery</h2>
+<div class="grid">
+<div><label for="receivePaint">Paint</label><select id="receivePaint"><option value="">Select paint</option><option value="ea63f664-2843-4728-bb59-1e2ecd00a614">Matt clear for Black - 293-1029</option><option value="eba14f7a-59e8-4fd6-871c-1fdf6f8deac1">1K BC Light Gold - 293-1021</option><option value="0170406c-5a0b-4a57-9beb-0e1a24382795">1K BC Bright Silver - 293-1022</option><option value="160ae09d-91dc-427e-a739-4c1d27b988a8">1K BC Carbon Grey - 293-1023</option><option value="b6282784-663f-47cc-a64e-aaabb243c4f0">1K Black Base Coat - 293-1024</option><option value="b4f25dc3-48d4-48fe-a660-50c5cf03ec5c">ESWP NC Green Thinner - 293-1084</option><option value="0815a5d7-3eae-4c44-b4d3-9ecfc557da66">CSWY Star Class 2K Paint ARIA BK Matt - 293-1089</option><option value="paint_2931028">PA TC HG Clear - 293-1028</option><option value="paint_2931040">1K BC Carbon Grey (100g) - 293-1040</option><option value="paint_2931049">Plastonol SL Carbon Black LACQ (100g) - 293-1049</option><option value="paint_2931047">Plastonol GREY 1063 Lacquer (100g) - 293-1047</option><option value="paint_2931095">2K PRIMER BLACK - 293-1095</option><option value="de653558-ab62-4a09-9552-550c504faeb2">Hardener - 293-1027</option><option value="paint_1031">LS AUTO white primer - 1031</option><option value="paint_2931083">2K HARDENER (10 ml per 500 g paint) - 293-1083</option></select></div>
+<div><label for="receiveBrand">Brand</label><select id="receiveBrand"><option value="">Select brand</option><option>AkzoNobel</option><option>FINE CHEMIVAL INDUSTRIES</option><option>Causeway</option></select></div>
+<div><label for="receiveDate">Date barrels received</label><input id="receiveDate" type="date"></div>
+<div><label for="receiveBarrelSize">Quantity in one barrel (L)</label><input id="receiveBarrelSize" type="number" min="0.001" step="0.001" placeholder="e.g. 20"></div>
+<div><label for="receiveBarrels">Number of barrels received</label><input id="receiveBarrels" type="number" min="1" step="1" placeholder="e.g. 3"></div>
+<div><label>Total delivery (litres)</label><input id="receiveLitres" readonly="" placeholder="Auto calculated"></div>
+</div><p class="hint">Total delivery = quantity per barrel × number of barrels.</p><div class="actions"><button class="primary" id="addReceipt">Save paint delivery</button></div>
+</div>
+</section>
+
+<section id="records" class="view hidden">
+<div class="panel"><h2>Daily records</h2><div class="grid"><div><label for="filterDate">Filter by date</label><input id="filterDate" type="date"></div><div><label for="filterPaint">Filter by paint</label><select id="filterPaint"><option value="">All paints</option><option value="ea63f664-2843-4728-bb59-1e2ecd00a614">Matt clear for Black - 293-1029</option><option value="eba14f7a-59e8-4fd6-871c-1fdf6f8deac1">1K BC Light Gold - 293-1021</option><option value="0170406c-5a0b-4a57-9beb-0e1a24382795">1K BC Bright Silver - 293-1022</option><option value="160ae09d-91dc-427e-a739-4c1d27b988a8">1K BC Carbon Grey - 293-1023</option><option value="b6282784-663f-47cc-a64e-aaabb243c4f0">1K Black Base Coat - 293-1024</option><option value="b4f25dc3-48d4-48fe-a660-50c5cf03ec5c">ESWP NC Green Thinner - 293-1084</option><option value="0815a5d7-3eae-4c44-b4d3-9ecfc557da66">CSWY Star Class 2K Paint ARIA BK Matt - 293-1089</option><option value="paint_2931028">PA TC HG Clear - 293-1028</option><option value="paint_2931040">1K BC Carbon Grey (100g) - 293-1040</option><option value="paint_2931049">Plastonol SL Carbon Black LACQ (100g) - 293-1049</option><option value="paint_2931047">Plastonol GREY 1063 Lacquer (100g) - 293-1047</option><option value="paint_2931095">2K PRIMER BLACK - 293-1095</option><option value="de653558-ab62-4a09-9552-550c504faeb2">Hardener - 293-1027</option><option value="paint_1031">LS AUTO white primer - 1031</option><option value="paint_2931083">2K HARDENER (10 ml per 500 g paint) - 293-1083</option></select></div></div><div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Date</th><th>Paint</th><th>Used (kg)</th><th>Used (L)</th><th>Socket input</th><th>Good output</th><th>Wastage</th><th>Remarks</th><th></th></tr></thead><tbody id="recordsTable"></tbody></table></div></div>
+</section>
+
+<section id="summary" class="view hidden">
+<div class="panel"><h2>Production summary</h2><div class="grid"><div><label for="fromDate">From date</label><input id="fromDate" type="date"></div><div><label for="toDate">To date</label><input id="toDate" type="date"></div></div><div class="actions"><button class="primary" id="refreshSummary">Update summary</button><button class="secondary" id="exportCsv">Export daily records (CSV)</button><button class="secondary" id="exportPaints">Export paint stock (CSV)</button></div><div class="kpis" style="margin-top:16px"><div class="kpi"><span>Total sockets input</span><strong id="sumInput">650</strong></div><div class="kpi"><span>Good sockets output</span><strong id="sumOutput">555</strong></div><div class="kpi"><span>Socket wastage</span><strong id="sumWaste">95</strong></div><div class="kpi"><span>Total paint used</span><strong id="sumLitres">7.634 L</strong></div><div class="kpi"><span>Wastage rate</span><strong id="sumRate">14.6%</strong></div></div></div>
+<div class="panel"><h2>Paint usage by paint name</h2><div class="table-wrap"><table><thead><tr><th>Paint</th><th>Total used (kg)</th><th>Total used (L)</th></tr></thead><tbody id="usageSummary"></tbody></table></div></div>
+</section>
+<section id="conversion" class="view hidden">
+<div class="panel">
+<h2>Paint &amp; Chemical Weight Conversion (180 ml to 1 Liter)</h2>
+<p class="hint">Reference weights measured for a 180 ml sample and calculated equivalent weight per 1 litre. Use the listed kg/L value for daily weight-to-litre calculations, and verify values against the current material batch/TDS where possible.</p>
+<div class="kpis"><div class="kpi"><span>Sample volume</span><strong>180 ml</strong></div><div class="kpi"><span>Target volume</span><strong>1,000 ml</strong></div><div class="kpi"><span>Conversion factor</span><strong>5.5556×</strong></div></div>
+<div class="table-wrap"><table><thead><tr><th>Item code</th><th>Material / Paint Description</th><th>Weight for 180 ml (kg)</th><th>Liters per kg (L/kg)</th><th>Weight per 1 Liter (kg/L)</th></tr></thead><tbody id="conversionTable"><tr><td>293-1029</td><td>Matt clear for Black</td><td>0.182</td><td>0.989</td><td><b>1.011</b></td></tr><tr><td>293-1021</td><td>1K BC Light Gold</td><td>0.170</td><td>1.059</td><td><b>0.944</b></td></tr><tr><td>293-1022</td><td>1K BC Bright Silver</td><td>0.172</td><td>1.047</td><td><b>0.956</b></td></tr><tr><td>293-1023</td><td>1K BC Carbon Grey</td><td>0.176</td><td>1.023</td><td><b>0.978</b></td></tr><tr><td>293-1024</td><td>1K Black Base Coat</td><td>0.181</td><td>0.992</td><td><b>1.008</b></td></tr><tr><td>293-1084</td><td>ESWP NC Green Thinner</td><td>0.162</td><td>1.111</td><td><b>0.900</b></td></tr><tr><td>293-1089</td><td>CSWY Star Class 2K Paint ARIA BK Matt</td><td>0.196</td><td>0.918</td><td><b>1.089</b></td></tr><tr><td>293-1028</td><td>PA TC HG Clear</td><td>0.176</td><td>1.023</td><td><b>0.978</b></td></tr><tr><td>293-1040</td><td>1K BC Carbon Grey (100g)</td><td>0.166</td><td>1.084</td><td><b>0.922</b></td></tr><tr><td>293-1049</td><td>Plastonol SL Carbon Black LACQ (100g)</td><td>0.162</td><td>1.111</td><td><b>0.900</b></td></tr><tr><td>293-1047</td><td>Plastonol GREY 1063 Lacquer (100g)</td><td>0.162</td><td>1.111</td><td><b>0.900</b></td></tr><tr><td>293-1095</td><td>2K PRIMER BLACK</td><td>0.176</td><td>1.023</td><td><b>0.978</b></td></tr><tr><td>293-1027</td><td>Hardener</td><td>0.192</td><td>0.938</td><td><b>1.067</b></td></tr><tr><td>1031</td><td>LS AUTO white primer</td><td>0.208</td><td>0.865</td><td><b>1.156</b></td></tr></tbody></table></div>
+<div class="notice"><b>Mixing note:</b> Code 293-1083 – 2K Hardener: 10 ml per 500 g paint. This is a mixing ratio, not a density value; do not use it for kg-to-litre conversion.</div>
+<h3>2K Hardener calculator (293-1083)</h3>
+<div class="grid"><div><label for="hardPaintG">Paint weight (g)</label><input id="hardPaintG" type="number" min="0" step="1" placeholder="e.g. 500"></div>
+<div class="calculated-field"><label for="hardMl">Hardener needed (ml)</label><input id="hardMl" readonly="" placeholder="10 ml per 500 g paint"></div></div>
+</div>
+</section>
+
+<section id="attendance" class="view hidden">
+<div class="panel"><h2>Shift attendance</h2>
+<div class="grid"><div><label for="attDate">Date</label><input id="attDate" type="date"></div></div>
+<div class="table-wrap" style="margin-top:14px"><table class="aud-table" style="min-width:560px"><thead><tr><th>Member</th><th>Day shift</th><th>Night shift</th><th>Remarks</th></tr></thead><tbody id="attBody"><tr><td><b>Viraj</b></td><td><select data-m="Viraj" data-f="day" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><select data-m="Viraj" data-f="night" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><input data-m="Viraj" data-f="remark" value="" placeholder="Optional" style="min-width:160px"></td></tr><tr><td><b>Chalana</b></td><td><select data-m="Chalana" data-f="day" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><select data-m="Chalana" data-f="night" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><input data-m="Chalana" data-f="remark" value="" placeholder="Optional" style="min-width:160px"></td></tr><tr><td><b>Nadith</b></td><td><select data-m="Nadith" data-f="day" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><select data-m="Nadith" data-f="night" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><input data-m="Nadith" data-f="remark" value="" placeholder="Optional" style="min-width:160px"></td></tr><tr><td><b>Jananga</b></td><td><select data-m="Jananga" data-f="day" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><select data-m="Jananga" data-f="night" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><input data-m="Jananga" data-f="remark" value="" placeholder="Optional" style="min-width:160px"></td></tr><tr><td><b>Chathuranga</b></td><td><select data-m="Chathuranga" data-f="day" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><select data-m="Chathuranga" data-f="night" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><input data-m="Chathuranga" data-f="remark" value="" placeholder="Optional" style="min-width:160px"></td></tr><tr><td><b>Amila</b></td><td><select data-m="Amila" data-f="day" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><select data-m="Amila" data-f="night" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><input data-m="Amila" data-f="remark" value="" placeholder="Optional" style="min-width:160px"></td></tr><tr><td><b>Ashan</b></td><td><select data-m="Ashan" data-f="day" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><select data-m="Ashan" data-f="night" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><input data-m="Ashan" data-f="remark" value="" placeholder="Optional" style="min-width:160px"></td></tr><tr><td><b>Damith</b></td><td><select data-m="Damith" data-f="day" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><select data-m="Damith" data-f="night" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><input data-m="Damith" data-f="remark" value="" placeholder="Optional" style="min-width:160px"></td></tr><tr><td><b>Ravindu</b></td><td><select data-m="Ravindu" data-f="day" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><select data-m="Ravindu" data-f="night" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><input data-m="Ravindu" data-f="remark" value="" placeholder="Optional" style="min-width:160px"></td></tr><tr><td><b>Pasindu</b></td><td><select data-m="Pasindu" data-f="day" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><select data-m="Pasindu" data-f="night" class=""><option value="" selected="">—</option><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select></td><td><input data-m="Pasindu" data-f="remark" value="" placeholder="Optional" style="min-width:160px"></td></tr></tbody></table></div>
+<div class="aud-tot" id="attTot"><span>Day shift – present: <b>0</b> · absent: <b>0</b> · leave: <b>0</b></span><span>Night shift – present: <b>0</b> · absent: <b>0</b> · leave: <b>0</b></span></div>
+<div class="actions"><button class="secondary" id="attDayAll">Day shift: all present</button><button class="secondary" id="attNightAll">Night shift: all present</button><button class="danger" id="attClear">Clear this date</button></div>
+<p class="hint">Attendance saves automatically in this browser. Leave a shift blank for members who are not rostered on it.</p></div>
+<div class="panel"><h2>Attendance summary</h2>
+<div class="grid"><div><label for="attFrom">From date</label><input id="attFrom" type="date"></div><div><label for="attTo">To date</label><input id="attTo" type="date"></div></div>
+<div class="table-wrap" style="margin-top:14px"><table style="min-width:620px"><thead><tr><th>Member</th><th>Day present</th><th>Night present</th><th>Total present</th><th>Absent</th><th>Leave</th></tr></thead><tbody id="attSummary"></tbody></table></div>
+<div class="actions"><button class="secondary" id="attExport">Export attendance (CSV)</button></div></div>
+</section>
+
+<section id="audit" class="view">
+<div class="notice">5S Audit – Spray Painting Section. Marks: Poor 0 · Medium 1 · Good 2 · Excellent 3. Blank items are not counted.</div>
+<div class="panel"><h2>Audit details</h2><div class="grid" id="audDetails"><div><label>Date / shift</label><input type="text" data-g="details" data-k="dateShift" value="" placeholder="e.g. 15/12/2026 – Day"></div><div><label>Auditor(s)</label><input type="text" data-g="details" data-k="auditors" value="" placeholder=""></div><div><label>Section supervisor</label><input type="text" data-g="details" data-k="supervisor" value="" placeholder=""></div><div><label>Audit type</label><select data-g="details" data-k="type"><option value="">Select</option><option value="Initial">Initial</option><option value="Routine">Routine</option><option value="Follow-up">Follow-up</option></select></div></div>
+<div class="hint"><b>Scoring guide:</b> 0 = Not implemented · 1 = Poor · 2 = Fair · 3 = Good · 4 = Very good · 5 = Excellent · N/A = Not applicable (state reason in remarks).</div></div>
+<div class="panel"><h2>5S plan – teams and weekly progress</h2>
+<h3>Teams</h3><div class="table-wrap"><table style="min-width:420px"><thead><tr><th>Area</th><th>Team</th><th>Team members</th><th>Leader</th></tr></thead><tbody id="audTeams"><tr><td>Office</td><td>1</td><td>Viraj</td><td>Viraj</td></tr><tr><td></td><td></td><td>Chalana</td><td></td></tr><tr><td>Paint mixing section</td><td>2</td><td>Nadith</td><td>Nadith</td></tr><tr><td></td><td></td><td>Jananga</td><td></td></tr><tr><td></td><td></td><td>Chathuranga</td><td></td></tr><tr><td>Spraying area</td><td>3</td><td>Amila</td><td>Amila</td></tr><tr><td></td><td></td><td>Ashan</td><td></td></tr><tr><td></td><td></td><td>Damith</td><td></td></tr><tr><td>Outside</td><td>4</td><td>Ravindu</td><td>Ravindu</td></tr><tr><td></td><td></td><td>Pasindu</td><td></td></tr></tbody></table></div>
+<h3>Weekly progress by team</h3><div class="table-wrap"><table style="min-width:560px"><thead><tr><th>Step</th><th>Week</th><th>Dates</th><th>Team 1</th><th>Team 2</th><th>Team 3</th><th>Team 4</th></tr></thead><tbody id="audPlan"><tr><td>1. Seiri – Sort</td><td>1</td><td>16/12/2026 - 22/12/2026</td><td><select data-g="plan" data-k="1-1" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="1-2" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="1-3" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="1-4" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td></tr><tr><td>2. Seiton – Set in Order</td><td>2</td><td>23/12/2026 - 29/12/2026</td><td><select data-g="plan" data-k="2-1" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="2-2" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="2-3" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="2-4" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td></tr><tr><td>3. Seiso – Shine</td><td>3</td><td>30/12/2026 - 05/01/2027</td><td><select data-g="plan" data-k="3-1" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="3-2" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="3-3" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="3-4" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td></tr><tr><td>4. Seiketsu – Standardize</td><td>4</td><td>06/01/2027 - 12/01/2027</td><td><select data-g="plan" data-k="4-1" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="4-2" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="4-3" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="4-4" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td></tr><tr><td>5. Shitsuke – Sustain</td><td>5</td><td>13/01/2027 - 19/01/2027</td><td><select data-g="plan" data-k="5-1" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="5-2" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="5-3" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td><td><select data-g="plan" data-k="5-4" class=""><option value="" selected="">—</option><option value="Good">Good</option><option value="Medium">Medium</option><option value="Bad">Bad</option></select></td></tr></tbody></table></div>
+<h3>Process schedule</h3><div class="table-wrap"><table style="min-width:480px"><thead><tr><th>Process</th><th>Date</th><th>Time</th><th>Venue</th><th class="no-print"></th></tr></thead><tbody id="audProc"><tr><td><input data-g="proc" data-i="0" data-k="process" value="Training session" style="min-width:170px"></td><td><input data-g="proc" data-i="0" data-k="date" value="7/12/2026" style="min-width:90px"></td><td><input data-g="proc" data-i="0" data-k="time" value="8.30 am" style="min-width:90px"></td><td><input data-g="proc" data-i="0" data-k="venue" value="Golf room" style="min-width:90px"></td><td class="no-print"><button class="danger" data-delp="0">Delete</button></td></tr><tr><td><input data-g="proc" data-i="1" data-k="process" value="Training meeting" style="min-width:170px"></td><td><input data-g="proc" data-i="1" data-k="date" value="15/12/2026" style="min-width:90px"></td><td><input data-g="proc" data-i="1" data-k="time" value="4.30 pm" style="min-width:90px"></td><td><input data-g="proc" data-i="1" data-k="venue" value="Paint room" style="min-width:90px"></td><td class="no-print"><button class="danger" data-delp="1">Delete</button></td></tr><tr><td><input data-g="proc" data-i="2" data-k="process" value="Seiri week - Audit" style="min-width:170px"></td><td><input data-g="proc" data-i="2" data-k="date" value="" style="min-width:90px"></td><td><input data-g="proc" data-i="2" data-k="time" value="" style="min-width:90px"></td><td><input data-g="proc" data-i="2" data-k="venue" value="" style="min-width:90px"></td><td class="no-print"><button class="danger" data-delp="2">Delete</button></td></tr><tr><td><input data-g="proc" data-i="3" data-k="process" value="" style="min-width:170px"></td><td><input data-g="proc" data-i="3" data-k="date" value="" style="min-width:90px"></td><td><input data-g="proc" data-i="3" data-k="time" value="" style="min-width:90px"></td><td><input data-g="proc" data-i="3" data-k="venue" value="" style="min-width:90px"></td><td class="no-print"><button class="danger" data-delp="3">Delete</button></td></tr><tr><td><input data-g="proc" data-i="4" data-k="process" value="" style="min-width:170px"></td><td><input data-g="proc" data-i="4" data-k="date" value="" style="min-width:90px"></td><td><input data-g="proc" data-i="4" data-k="time" value="" style="min-width:90px"></td><td><input data-g="proc" data-i="4" data-k="venue" value="" style="min-width:90px"></td><td class="no-print"><button class="danger" data-delp="4">Delete</button></td></tr></tbody></table></div><div class="actions no-print"><button class="secondary" id="audAddProc">Add row</button></div></div>
+<div id="audSeiri"><div class="panel aud-sec"><h2><span>5S Audit Checklist – Seiri (Sorting)</span><small>Seiri week 16/12/2026 - 22/12/2026</small></h2><div class="grid"><div><label>Plant / Section</label><input type="text" data-g="sd" data-k="plant" value=""></div><div><label>Date of audit</label><input type="date" data-g="sd" data-k="date" value=""></div><div><label>Auditors' name</label><input type="text" data-g="sd" data-k="auditors" value=""></div><div><label>Audit scope / teams</label><input type="text" data-g="sd" data-k="scope" value=""></div></div><div class="hint"><b>Clutter-free environment in premises, inside offices, workplace, etc.; evidence of removal of unwanted items should be evident all round.</b><br>Marks: Poor = 0 · Good = 1 · Excellent = 2 (maximum 2 per item). Leave an item blank to skip it; skipped items are left out of the team maximum.</div></div><div class="panel aud-sec"><h2><span>Team 1 – Office</span></h2><div class="table-wrap"><table class="aud-table"><thead><tr><th>No.</th><th>Description</th><th>Mark</th><th>Remarks</th></tr></thead><tbody><tr><td class="ref">1.1</td><td>Supervisor's Table</td><td><select class="score-sel" data-g="ss" data-k="1.1"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="1.1" value="" placeholder="Remarks"></td></tr><tr><td class="ref">1.2</td><td>Quality Checking Table</td><td><select class="score-sel" data-g="ss" data-k="1.2"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="1.2" value="" placeholder="Remarks"></td></tr><tr><td class="ref">1.3</td><td>Table Near Paint Mixing Area</td><td><select class="score-sel" data-g="ss" data-k="1.3"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="1.3" value="" placeholder="Remarks"></td></tr><tr><td class="ref">1.4</td><td>Interns' Table</td><td><select class="score-sel" data-g="ss" data-k="1.4"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="1.4" value="" placeholder="Remarks"></td></tr><tr><td class="ref">1.5</td><td>White Board</td><td><select class="score-sel" data-g="ss" data-k="1.5"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="1.5" value="" placeholder="Remarks"></td></tr><tr><td class="ref">1.6</td><td>Travel Card</td><td><select class="score-sel" data-g="ss" data-k="1.6"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="1.6" value="" placeholder="Remarks"></td></tr></tbody></table></div><div class="aud-tot" id="audSeiriT0"><span>Actual points earned: <b>12</b></span><span>Maximum possible points: <b>12</b></span><span>Scored: <b>6</b> of 6</span><span>Team 1 score: <b>100.0 %</b></span></div></div><div class="panel aud-sec"><h2><span>Team 2 – Paint Mixing Section</span></h2><div class="table-wrap"><table class="aud-table"><thead><tr><th>No.</th><th>Description</th><th>Mark</th><th>Remarks</th></tr></thead><tbody><tr><td class="ref">2.1</td><td>Paint Rack</td><td><select class="score-sel" data-g="ss" data-k="2.1"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="2.1" value="" placeholder="Remarks"></td></tr><tr><td class="ref">2.2</td><td>Paint Mixing Table</td><td><select class="score-sel" data-g="ss" data-k="2.2"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="2.2" value="" placeholder="Remarks"></td></tr><tr><td class="ref">2.3</td><td>Area Near Oven</td><td><select class="score-sel" data-g="ss" data-k="2.3"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="2.3" value="" placeholder="Remarks"></td></tr><tr><td class="ref">2.4</td><td>Rack Near Paint Rack</td><td><select class="score-sel" data-g="ss" data-k="2.4"><option value="">Select</option><option value="0">0 – Poor</option><option value="1" selected="">1 – Good</option><option value="2">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="2.4" value="" placeholder="Remarks"></td></tr></tbody></table></div><div class="aud-tot" id="audSeiriT1"><span>Actual points earned: <b>7</b></span><span>Maximum possible points: <b>8</b></span><span>Scored: <b>4</b> of 4</span><span>Team 2 score: <b>87.5 %</b></span></div></div><div class="panel aud-sec"><h2><span>Team 3 – Spraying Area</span></h2><div class="table-wrap"><table class="aud-table"><thead><tr><th>No.</th><th>Description</th><th>Mark</th><th>Remarks</th></tr></thead><tbody><tr><td class="ref">3.1</td><td>Spraying Area</td><td><select class="score-sel" data-g="ss" data-k="3.1"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="3.1" value="" placeholder="Remarks"></td></tr><tr><td class="ref">3.2</td><td>Racks Near Oven</td><td><select class="score-sel" data-g="ss" data-k="3.2"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="3.2" value="" placeholder="Remarks"></td></tr><tr><td class="ref">3.3</td><td>Area Next to Spraying Area (Near Front Door)</td><td><select class="score-sel" data-g="ss" data-k="3.3"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="3.3" value="" placeholder="Remarks"></td></tr></tbody></table></div><div class="aud-tot" id="audSeiriT2"><span>Actual points earned: <b>6</b></span><span>Maximum possible points: <b>6</b></span><span>Scored: <b>3</b> of 3</span><span>Team 3 score: <b>100.0 %</b></span></div></div><div class="panel aud-sec"><h2><span>Team 4 – Outside</span></h2><div class="table-wrap"><table class="aud-table"><thead><tr><th>No.</th><th>Description</th><th>Mark</th><th>Remarks</th></tr></thead><tbody><tr><td class="ref">4.1</td><td>Outside Area</td><td><select class="score-sel" data-g="ss" data-k="4.1"><option value="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2" selected="">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="4.1" value="" placeholder="Remarks"></td></tr><tr><td class="ref">4.2</td><td>Mark Red Tag (Unwanted Items Tagged &amp; Isolated)</td><td><select class="score-sel" data-g="ss" data-k="4.2"><option value="" selected="">Select</option><option value="0">0 – Poor</option><option value="1">1 – Good</option><option value="2">2 – Excellent</option></select></td><td><input class="rem-in" data-g="sr" data-k="4.2" value="" placeholder="Remarks"></td></tr></tbody></table></div><div class="aud-tot" id="audSeiriT3"><span>Actual points earned: <b>2</b></span><span>Maximum possible points: <b>2</b></span><span>Scored: <b>1</b> of 2</span><span>Team 4 score: <b>100.0 %</b></span></div></div><div class="panel aud-sec"><h2><span>Total (Seiri)</span></h2><div class="aud-tot" id="audSeiriTot"><span>Actual points: <b>27</b></span><span>Maximum possible: <b>28</b></span><span>Seiri score: <b>96.4 %</b></span></div><p class="hint">Team score (%) = actual points earned ÷ maximum possible points for that team × 100</p><div class="grid"><div><label>Signature (name)</label><input data-g="sd" data-k="sign" value=""></div></div></div></div>
+<div id="audSeiton"></div>
+<div id="audTeamScore"></div>
+<div class="panel"><h2>Corrective action register</h2><p class="hint" style="margin-top:0">Record findings, assign responsibility and verify completion at the follow-up audit.</p>
+<div class="table-wrap"><table class="aud-table"><thead><tr><th>Ref.</th><th>Finding / corrective action</th><th>Owner</th><th>Due date</th><th>Closure / verification</th><th class="no-print"></th></tr></thead><tbody id="audActions"><tr><td><input type="text" data-g="act" data-i="0" data-k="ref" value="" style="min-width:95px"></td><td><input type="text" data-g="act" data-i="0" data-k="finding" value="" style="min-width:190px"></td><td><input type="text" data-g="act" data-i="0" data-k="owner" value="" style="min-width:95px"></td><td><input type="date" data-g="act" data-i="0" data-k="due" value="" style="min-width:95px"></td><td><input type="text" data-g="act" data-i="0" data-k="closure" value="" style="min-width:190px"></td><td class="no-print"><button class="danger" data-del="0">Delete</button></td></tr><tr><td><input type="text" data-g="act" data-i="1" data-k="ref" value="" style="min-width:95px"></td><td><input type="text" data-g="act" data-i="1" data-k="finding" value="" style="min-width:190px"></td><td><input type="text" data-g="act" data-i="1" data-k="owner" value="" style="min-width:95px"></td><td><input type="date" data-g="act" data-i="1" data-k="due" value="" style="min-width:95px"></td><td><input type="text" data-g="act" data-i="1" data-k="closure" value="" style="min-width:190px"></td><td class="no-print"><button class="danger" data-del="1">Delete</button></td></tr><tr><td><input type="text" data-g="act" data-i="2" data-k="ref" value="" style="min-width:95px"></td><td><input type="text" data-g="act" data-i="2" data-k="finding" value="" style="min-width:190px"></td><td><input type="text" data-g="act" data-i="2" data-k="owner" value="" style="min-width:95px"></td><td><input type="date" data-g="act" data-i="2" data-k="due" value="" style="min-width:95px"></td><td><input type="text" data-g="act" data-i="2" data-k="closure" value="" style="min-width:190px"></td><td class="no-print"><button class="danger" data-del="2">Delete</button></td></tr></tbody></table></div>
+<div class="actions no-print"><button class="secondary" id="audAddAction">Add row</button></div></div>
+<div class="panel"><h2>Audit sign-off</h2><div class="grid" id="audSign"><div><label>Auditor signature (name)</label><input type="text" data-g="sign" data-k="auditor" value="" placeholder=""></div><div><label>Date</label><input type="date" data-g="sign" data-k="auditorDate" value="" placeholder=""></div><div><label>Section supervisor</label><input type="text" data-g="sign" data-k="sup" value="" placeholder=""></div><div><label>Date</label><input type="date" data-g="sign" data-k="supDate" value="" placeholder=""></div><div><label>Next audit / follow-up date</label><input type="date" data-g="sign" data-k="next" value="" placeholder=""></div></div>
+<p class="hint">Scope note: adapt criteria to actual equipment, materials and approved site procedures. This checklist supports 5S housekeeping and does not replace a formal safety or regulatory inspection.</p>
+<div class="actions no-print"><button class="secondary" id="audExport">Export audit (CSV)</button><button class="secondary" id="audPrint">Print audit</button><button class="danger" id="audClear">Clear audit</button></div></div>
+</section>
+
+<p class="small">Data is saved in this browser on this device. Export backups regularly. This first version does not automatically sync between different computers or phones.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+let db=JSON.parse(localStorage.getItem('sprayTrackerV1')||'{"paints":[],"records":[],"receipts":[]}');
+function save(){localStorage.setItem('sprayTrackerV1',JSON.stringify(db));renderAll()}
+
+// Current paint register: replace the previous paint catalogue with the supplied 180 ml reference list.
+// Preserve historic daily records by matching old entries by item code where possible.
+const paintCatalogue=[
+ ['293-1029','Matt clear for Black',0.182,1.011],
+ ['293-1021','1K BC Light Gold',0.170,0.944],
+ ['293-1022','1K BC Bright Silver',0.172,0.956],
+ ['293-1023','1K BC Carbon Grey',0.176,0.978],
+ ['293-1024','1K Black Base Coat',0.181,1.008],
+ ['293-1084','ESWP NC Green Thinner',0.162,0.900],
+ ['293-1089','CSWY Star Class 2K Paint ARIA BK Matt',0.196,1.089],
+ ['293-1028','PA TC HG Clear',0.176,0.978],
+ ['293-1040','1K BC Carbon Grey (100g)',0.166,0.922],
+ ['293-1049','Plastonol SL Carbon Black LACQ (100g)',0.162,0.900],
+ ['293-1047','Plastonol GREY 1063 Lacquer (100g)',0.162,0.900],
+ ['293-1095','2K PRIMER BLACK',0.176,0.978],
+ ['293-1027','Hardener',0.192,1.067],
+ ['1031','LS AUTO white primer',0.208,1.156],
+ ['293-1083','2K HARDENER (10 ml per 500 g paint)',0,0]
+];
+if(db.paintCatalogueVersion!==2){
+ const oldByCode=new Map((db.paints||[]).filter(x=>x.code).map(x=>[String(x.code),x]));
+ const idByCode={};
+ db.paints=paintCatalogue.map(([code,name,sampleKg,density])=>{
+  const old=oldByCode.get(code)||{};
+  const id=old.id||('paint_'+code.replace(/[^a-zA-Z0-9]/g,'')); idByCode[code]=id;
+  return {...old,id,code,name,sampleMl:180,sampleKg,density:density||0,
+    supplier:old.supplier||'',brand:old.brand||'',opening:old.opening||0,
+    barrelSize:old.barrelSize||0,barrels:old.barrels||0,stockDate:old.stockDate||''};
+ });
+ // Keep old history, reconnecting records and receipts when their old paint code matches.
+ (db.records||[]).forEach(r=>{const old=(oldByCode.get(String(r.paintCode||''))); if(old&&idByCode[old.code])r.paintId=idByCode[old.code];});
+ (db.receipts||[]).forEach(r=>{const old=(oldByCode.get(String(r.paintCode||''))); if(old&&idByCode[old.code])r.paintId=idByCode[old.code];});
+ db.paintCatalogueVersion=2;
+ localStorage.setItem('sprayTrackerV1',JSON.stringify(db));
+}
+
+function num(v){return Math.max(0,Number(v)||0)}
+function fmt(v,d=3){return Number(v||0).toFixed(d)}
+function paint(id){return db.paints.find(p=>p.id===id)}
+function usedFor(id){return db.records.filter(r=>r.paintId===id).reduce((s,r)=>s+r.litres,0)}
+function receivedFor(id){return db.receipts.filter(r=>r.paintId===id).reduce((s,r)=>s+r.litres,0)}
+function balanceFor(p){return (p.opening||0)+receivedFor(p.id)-usedFor(p.id)}
+function fillSelect(el,all=true){let old=el.value;el.innerHTML=(all?'<option value="">All paints</option>':'<option value="">Select paint</option>')+db.paints.map(p=>`<option value="${p.id}">${esc(p.name)}${p.code?' - '+esc(p.code):''}</option>`).join('');if([...el.options].some(o=>o.value===old))el.value=old}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function fillPaintCatalogDropdowns(){
+ const nameEl=$('newPaintName'),codeEl=$('newPaintCode');
+ const oldName=nameEl.value,oldCode=codeEl.value;
+ const items=db.paints.filter(p=>p.name);
+ nameEl.innerHTML='<option value="">Select paint name</option>'+items.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ codeEl.innerHTML='<option value="">Select paint code</option>'+items.map(p=>`<option value="${p.id}">${esc(p.code||'No code provided')}</option>`).join('');
+ if(items.some(p=>p.id===oldCode)){codeEl.value=oldCode;nameEl.value=oldCode;}
+ else if(items.some(p=>p.id===oldName)){nameEl.value=oldName;codeEl.value=oldName;}
+}
+function syncPaintCatalogFromName(){const id=$('newPaintName').value;$('newPaintCode').value=id;const p=paint(id);$('newDensity').value=p&&p.density>0?p.density:'';}
+function syncPaintCatalogFromCode(){const id=$('newPaintCode').value;$('newPaintName').value=id;const p=paint(id);$('newDensity').value=p&&p.density>0?p.density:'';}
+function updateConversion(){let p=paint($('paintSelect').value),kg=num($('paintKg').value);let hasDensity=p&&Number(p.density)>0;let l=hasDensity?kg/Number(p.density):0;$('paintLitres').value=hasDensity&&$('paintKg').value!==''?fmt(l,3):'';$('conversionHint').textContent=!p?'Choose a paint and enter the weight used. Litres will be calculated automatically.':(!hasDensity?(p.code==='293-1083'?'293-1083 is a mixing-ratio item: 10 ml per 500 g paint. It is not converted to litres; use the hardener calculator in the Paint Weight Conversion tab.':'Density is not entered for this paint. Use Edit in Paint Register to enter its density (kg/L).'):'Density: '+fmt(p.density,3)+' kg/L. '+fmt(kg,3)+' kg ÷ '+fmt(p.density,3)+' kg/L = '+fmt(l,3)+' L.');$('kpiLitres').textContent=fmt(l)+' L';$('kpiOutput').textContent=(num($('socketOutput').value)).toLocaleString()+' pcs';$('kpiWaste').textContent=(num($('socketWaste').value)).toLocaleString()+' pcs';let i=num($('socketInput').value),w=num($('socketWaste').value);$('kpiRate').textContent=(i?100*w/i:0).toFixed(1)+'%'}
+function renderPaints(){ $('paintTable').innerHTML=db.paints.map(p=>`<tr><td>${esc(p.brand||'Not assigned')}</td><td>${esc(p.name)}</td><td>${esc(p.code||'Not provided')}</td><td>${p.sampleMl?fmt(p.sampleMl,0):'—'}</td><td>${p.sampleKg?fmt(p.sampleKg,3):'—'}</td><td>${p.density>0?fmt(p.density):'Not entered'}</td><td>${fmt(p.barrelSize||0)}</td><td>${p.barrels||0}</td><td>${esc(p.stockDate||'')}</td><td>${fmt((p.opening||0)+receivedFor(p.id))}</td><td>${fmt(usedFor(p.id))}</td><td><b>${fmt(balanceFor(p))}</b></td><td><button class="secondary" onclick="editPaint('${p.id}')">Edit</button> <button class="danger" onclick="deletePaint('${p.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="13">No paints registered yet.</td></tr>'}
+function renderRecords(){let date=$('filterDate').value, pid=$('filterPaint').value;let rows=db.records.filter(r=>(!date||r.date===date)&&(!pid||r.paintId===pid)).sort((a,b)=>b.date.localeCompare(a.date));$('recordsTable').innerHTML=rows.map(r=>`<tr><td>${r.date}</td><td>${esc(paint(r.paintId)?.name||'Deleted paint')}</td><td>${fmt(r.kg)}</td><td>${fmt(r.litres)}</td><td>${r.input}</td><td>${r.output}</td><td>${r.waste}</td><td>${esc(r.remarks)}</td><td><button class="danger" onclick="deleteRecord('${r.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="9">No daily records found.</td></tr>'}
+function renderSummary(){let from=$('fromDate').value,to=$('toDate').value;let rows=db.records.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to));let input=rows.reduce((s,r)=>s+r.input,0),output=rows.reduce((s,r)=>s+r.output,0),waste=rows.reduce((s,r)=>s+r.waste,0),litres=rows.reduce((s,r)=>s+r.litres,0);$('sumInput').textContent=input.toLocaleString();$('sumOutput').textContent=output.toLocaleString();$('sumWaste').textContent=waste.toLocaleString();$('sumLitres').textContent=fmt(litres)+' L';$('sumRate').textContent=(input?100*waste/input:0).toFixed(1)+'%';$('usageSummary').innerHTML=db.paints.map(p=>{let a=rows.filter(r=>r.paintId===p.id);return `<tr><td>${esc(p.name)}</td><td>${fmt(a.reduce((s,r)=>s+r.kg,0))}</td><td>${fmt(a.reduce((s,r)=>s+r.litres,0))}</td></tr>`}).join('')||'<tr><td colspan="3">No paint data.</td></tr>'}
+const litresPerKgSheet={'293-1029':0.989,'293-1021':1.059,'293-1022':1.047,'293-1023':1.023,'293-1024':0.992,'293-1084':1.111,'293-1089':0.918,'293-1028':1.023,'293-1040':1.084,'293-1049':1.111,'293-1047':1.111,'293-1095':1.023,'293-1027':0.938,'1031':0.865};
+const paintConversionReference=paintCatalogue.filter(r=>r[3]>0);
+function renderConversionTable(){ $('conversionTable').innerHTML=paintConversionReference.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2].toFixed(3)}</td><td>${(litresPerKgSheet[r[0]]??1/r[3]).toFixed(3)}</td><td><b>${r[3].toFixed(3)}</b></td></tr>`).join(''); }
+function renderAll(){renderConversionTable();fillPaintCatalogDropdowns();fillSelect($('paintSelect'),false);fillSelect($('receivePaint'),false);fillSelect($('filterPaint'),true);renderPaints();renderRecords();renderSummary();updateConversion()}
+function download(name,rows){let csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('entryDate').value=today;$('newDate').value=today;$('receiveDate').value=today;
+$('newPaintName').addEventListener('change',syncPaintCatalogFromName);$('newPaintCode').addEventListener('change',syncPaintCatalogFromCode);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));renderAll()}));
+['paintSelect','paintKg','socketInput','socketOutput','socketWaste'].forEach(id=>$(id).addEventListener('input',updateConversion));
+$('saveDaily').onclick=()=>{let p=paint($('paintSelect').value),kg=num($('paintKg').value),input=num($('socketInput').value),output=num($('socketOutput').value),waste=num($('socketWaste').value);if(!$('entryDate').value||!p){alert('Select a date and registered paint.');return}if(!(Number(p.density)>0)){alert('A density is not available for this item. For 293-1083, use the stated mixing ratio (10 ml per 500 g paint); do not convert its weight to litres.');return}if(!$('paintKg').value||kg<=0){alert('Enter paint weight used in kg.');return}if(output+waste>input){if(!confirm('Good output + wastage is greater than socket input. Save anyway?'))return}let litres=kg/p.density;if(litres>balanceFor(p)+0.0001&&!confirm('Paint usage is greater than the recorded stock balance. Save anyway?'))return;db.records.push({id:crypto.randomUUID(),date:$('entryDate').value,paintId:p.id,kg,litres,input,output,waste,remarks:$('remarks').value.trim()});save();alert('Daily record saved.');$('paintKg').value='';$('socketInput').value='';$('socketOutput').value='';$('socketWaste').value='';$('remarks').value='';updateConversion()};
+$('hardPaintG').addEventListener('input',()=>{const g=num($('hardPaintG').value);$('hardMl').value=$('hardPaintG').value!==''?(g/500*10).toFixed(1):''});
+$('clearDaily').onclick=()=>{['paintKg','socketInput','socketOutput','socketWaste','remarks'].forEach(id=>$(id).value='');updateConversion()};
+function calcInitialDelivery(){let size=num($('newBarrelSize').value),count=num($('newBarrels').value);$('newTotalLitres').value=(size>0&&count>0)?fmt(size*count):''}
+function calcReceiptDelivery(){let size=num($('receiveBarrelSize').value),count=num($('receiveBarrels').value);$('receiveLitres').value=(size>0&&count>0)?fmt(size*count):''}
+['newBarrelSize','newBarrels'].forEach(id=>$(id).addEventListener('input',calcInitialDelivery));
+['receiveBarrelSize','receiveBarrels'].forEach(id=>$(id).addEventListener('input',calcReceiptDelivery));
+$('addPaint').onclick=()=>{let selectedId=$('newPaintCode').value||$('newPaintName').value,selectedItem=db.paints.find(p=>p.id===selectedId),name=selectedItem?.name||'',code=selectedItem?.code||'',brand=$('newBrand').value,density=num($('newDensity').value),barrelSize=num($('newBarrelSize').value),barrels=num($('newBarrels').value),opening=barrelSize*barrels;if(!name||density<=0||barrelSize<=0||barrels<=0||!$('newDate').value){alert('Select a paint, confirm its density, and enter barrel size, number of barrels and received date.');return}selectedItem.brand=brand;selectedItem.density=density;selectedItem.opening=(selectedItem.opening||0)+opening;selectedItem.barrelSize=barrelSize;selectedItem.barrels=(selectedItem.barrels||0)+barrels;selectedItem.stockDate=$('newDate').value;['newBrand','newPaintName','newPaintCode','newDensity','newBarrelSize','newBarrels','newTotalLitres'].forEach(id=>$(id).value='');$('newDate').value=today;save()};
+$('addReceipt').onclick=()=>{let p=paint($('receivePaint').value),brand=$('receiveBrand').value.trim(),size=num($('receiveBarrelSize').value),count=num($('receiveBarrels').value),litres=size*count;if(!p||!brand||litres<=0||!$('receiveDate').value||!Number.isInteger(count)){alert('Enter paint, brand, received date, barrel size and whole number of barrels.');return}db.receipts.push({id:crypto.randomUUID(),paintId:p.id,brand,date:$('receiveDate').value,barrelSize:size,barrels:count,litres});$('receiveBrand').value='';$('receiveBarrelSize').value='';$('receiveBarrels').value='';$('receiveLitres').value='';save()};
+$('filterDate').oninput=renderRecords;$('filterPaint').onchange=renderRecords;$('refreshSummary').onclick=renderSummary;
+$('exportCsv').onclick=()=>download('spray-painting-daily-records.csv',[['Date','Paint','Paint used kg','Density kg/L','Paint used L','Socket input','Good output','Wastage','Remarks'],...db.records.map(r=>[r.date,paint(r.paintId)?.name||'',r.kg,paint(r.paintId)?.density||'',r.litres,r.input,r.output,r.waste,r.remarks])]);
+$('exportPaints').onclick=()=>download('spray-paint-stock.csv',[['Brand','Paint','Paint code','Density kg/L','Barrel size L','Number of barrels','Initial delivery date','Initial litres','Additional litres received','Used L','Balance L'],...db.paints.map(p=>[p.brand,p.name,p.code,p.density,p.barrelSize,p.barrels,p.stockDate,p.opening,receivedFor(p.id),usedFor(p.id),balanceFor(p)])]);
+
+window.editPaint=id=>{
+ let p=paint(id); if(!p)return;
+  let brand=prompt('Brand (AkzoNobel / FINE CHEMIVAL INDUSTRIES / Causeway):',p.brand||'');
+ if(brand===null)return;
+ let density=prompt('Enter paint density in kg/L (required for kg-to-litre conversion):',p.density>0?p.density:'');
+ if(density===null)return;
+ let d=Number(density); if(!(d>0)){alert('Please enter a density greater than zero.');return}
+ p.brand=brand.trim();p.density=d;save();
+};
+
+window.deleteRecord=id=>{if(confirm('Delete this daily record?')){db.records=db.records.filter(r=>r.id!==id);save()}};
+window.deletePaint=id=>{if(db.records.some(r=>r.paintId===id)||db.receipts.some(r=>r.paintId===id)){alert('This paint has records. Delete its related records first.');return}if(confirm('Delete this paint?')){db.paints=db.paints.filter(p=>p.id!==id);save()}};
+renderAll();
+
+/* ===== 5S AUDIT TAB ===== */
+(function(){
+const KEY='sprayTrackerAudit5S';
+const TEAMS=[['Office',1,['Viraj','Chalana'],'Viraj'],['Paint mixing section',2,['Nadith','Jananga','Chathuranga'],'Nadith'],['Spraying area',3,['Amila','Ashan','Damith'],'Amila'],['Outside',4,['Ravindu','Pasindu'],'Ravindu']];
+const STEPS=[['1. Seiri – Sort',1,'16/12/2026 - 22/12/2026'],['2. Seiton – Set in Order',2,'23/12/2026 - 29/12/2026'],['3. Seiso – Shine',3,'30/12/2026 - 05/01/2027'],['4. Seiketsu – Standardize',4,'06/01/2027 - 12/01/2027'],['5. Shitsuke – Sustain',5,'13/01/2027 - 19/01/2027']];
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=id=>document.getElementById(id);
+const DEFPROC=()=>[{process:'Training session',date:'7/12/2026',time:'8.30 am',venue:'Golf room'},{process:'Training meeting',date:'15/12/2026',time:'4.30 pm',venue:'Paint room'},{process:'Seiri week - Audit'},{},{}];
+const fresh=()=>({details:{},v:2,plan:{},actions:[{},{},{}],sign:{},sd:{},ss:{},sr:{},td:{},ts:{},tr:{},ws:{},proc:DEFPROC()});
+let A;try{A=JSON.parse(localStorage.getItem(KEY)||'null')||fresh()}catch(e){A=fresh()}
+if(A.v!==2){for(const k in A.ss||{})A.ss[k]={'1':'2','2':'3'}[A.ss[k]]??A.ss[k];A.v=2}
+if(A.ss&&A.ss['4.2']!==undefined){A.ss['5.1']=A.ss['4.2'];delete A.ss['4.2']}
+if(A.sr&&A.sr['4.2']!==undefined){A.sr['5.1']=A.sr['4.2'];delete A.sr['4.2']}
+['details','plan','sign','sd','ss','sr','td','ts','tr','ws'].forEach(k=>{A[k]=A[k]||{}});A.actions=A.actions||[{}];if(!A.proc)A.proc=DEFPROC();
+function store(){try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}}
+const inp=(g,k,type,ph)=>`<input type="${type||'text'}" data-g="${g}" data-k="${k}" value="${E(A[g][k]||'')}" placeholder="${ph||''}">`;
+function buildTop(){
+ G('audDetails').innerHTML=
+ `<div><label>Date / shift</label>${inp('details','dateShift','text','e.g. 15/12/2026 – Day')}</div>`+
+ `<div><label>Auditor(s)</label>${inp('details','auditors')}</div>`+
+ `<div><label>Section supervisor</label>${inp('details','supervisor')}</div>`+
+ `<div><label>Audit type</label><select data-g="details" data-k="type">${['','Initial','Routine','Follow-up'].map(o=>`<option value="${o}" ${A.details.type===o?'selected':''}>${o||'Select'}</option>`).join('')}</select></div>`;
+ G('audSign').innerHTML=
+ `<div><label>Auditor signature (name)</label>${inp('sign','auditor')}</div><div><label>Date</label>${inp('sign','auditorDate','date')}</div>`+
+ `<div><label>Section supervisor</label>${inp('sign','sup')}</div><div><label>Date</label>${inp('sign','supDate','date')}</div>`+
+ `<div><label>Next audit / follow-up date</label>${inp('sign','next','date')}</div>`;
+ G('audTeams').innerHTML=TEAMS.map(t=>t[2].map((m,i)=>`<tr>${i?'<td></td><td></td>':`<td>${E(t[0])}</td><td>${t[1]}</td>`}<td>${E(m)}</td><td>${i?'':E(t[3])}</td></tr>`).join('')).join('');
+ G('audPlan').innerHTML=STEPS.map((s,si)=>`<tr><td>${E(s[0])}</td><td>${s[1]}</td><td>${s[2]}</td>`+[1,2,3,4].map(t=>{const k=s[1]+'-'+t,v=A.plan[k]||'';return `<td><select data-g="plan" data-k="${k}" class="${v?'pg-'+v:''}">${['','Good','Medium','Bad'].map(o=>`<option value="${o}" ${v===o?'selected':''}>${o||'—'}</option>`).join('')}</select></td>`}).join('')+'</tr>').join('');
+}
+function buildActions(){
+ G('audActions').innerHTML=A.actions.map((a,i)=>`<tr>`+['ref','finding','owner','due','closure'].map(f=>`<td><input type="${f==='due'?'date':'text'}" data-g="act" data-i="${i}" data-k="${f}" value="${E(a[f]||'')}" style="min-width:${f==='finding'||f==='closure'?'190':'95'}px"></td>`).join('')+`<td class="no-print"><button class="danger" data-del="${i}">Delete</button></td></tr>`).join('')||'<tr><td colspan="6">No rows. Use "Add row".</td></tr>';
+}
+const root=G('audit');
+function onEdit(e){
+ const el=e.target,g=el.dataset.g;if(!g)return;
+ if(g==='act'){A.actions[+el.dataset.i][el.dataset.k]=el.value}else if(g==='proc'){A.proc[+el.dataset.i][el.dataset.k]=el.value}
+ else{A[g][el.dataset.k]=el.value;if(g==='plan')el.className=el.value?'pg-'+el.value:''}
+ store();if(g==='ss'||g==='ts')calcList(g);if(g==='ws')calcTeams();
+}
+root.addEventListener('input',onEdit);root.addEventListener('change',onEdit);
+root.addEventListener('click',e=>{const d=e.target.dataset.del,p=e.target.dataset.delp;if(d!==undefined){A.actions.splice(+d,1);store();buildActions()}if(p!==undefined){A.proc.splice(+p,1);store();buildProc()}});
+G('audAddProc').onclick=()=>{A.proc.push({});store();buildProc()};
+G('audAddAction').onclick=()=>{A.actions.push({});store();buildActions()};
+G('audPrint').onclick=()=>window.print();
+G('audClear').onclick=()=>{if(confirm('Clear all marks, remarks, plan progress, actions and sign-off in the 5S audit?')){A=fresh();store();init()}};
+G('audExport').onclick=()=>{
+ const rows=[['5S Audit – Spray Painting Section'],['Date / shift',A.details.dateShift||''],['Auditor(s)',A.details.auditors||''],['Section supervisor',A.details.supervisor||''],['Audit type',A.details.type||'']];
+ rows.push([],['Ref.','Finding / corrective action','Owner','Due date','Closure / verification']);
+ A.actions.forEach(a=>rows.push([a.ref||'',a.finding||'',a.owner||'',a.due||'',a.closure||'']));
+ rows.push([],['Auditor',A.sign.auditor||'',A.sign.auditorDate||''],['Section supervisor',A.sign.sup||'',A.sign.supDate||''],['Next audit date',A.sign.next||'']);
+ LISTS.forEach(L=>{const d=A[L.d];rows.push([],['5S Audit Checklist – '+L.name],['Plant / Section',d.plant||''],['Date of audit',d.date||''],['Auditors',d.auditors||''],['Scope / teams',d.scope||''],['No.','Description','Mark (0 Poor / 1 Medium / 2 Good / 3 Excellent)','Remarks']);
+ groups(L.m).forEach((t,ti)=>t[1].forEach((it,i)=>{const r=num(ti,i);rows.push([r,t[0]+' – '+it,A[L.m][r]||'',A[L.r][r]||''])}));
+ rows.push([],['Team','Actual points','Max possible','Score']);calcList(L.m).forEach(r=>rows.push(r));rows.push(['Signature',d.sign||''])});
+ rows.push([],['Team scores – all weeks'],['Week','Team 1','Team 2','Team 3','Team 4']);
+ STEPS.forEach(w=>rows.push([w[0],...[1,2,3,4].map(t=>A.ws[w[1]+'-'+t]||'')]));
+ calcTeams().forEach(r=>rows.push(r));
+ rows.push([],['Process','Date','Time','Venue']);A.proc.forEach(a=>rows.push([a.process||'',a.date||'',a.time||'',a.venue||'']));
+ download('5s-audit-spray-painting.csv',rows);
+};
+const SEIRI=[['Team 1 – Office',['Supervisor\'s Table','Quality Checking Table','Table Near Paint Mixing Area','Interns\' Table','White Board','Travel Card']],['Team 2 – Paint Mixing Section',['Paint Rack','Paint Mixing Table','Area Near Oven','Rack Near Paint Rack']],['Team 3 – Spraying Area',['Spraying Area','Racks Near Oven','Area Next to Spraying Area (Near Front Door)']],['Team 4 – Outside',['Outside Area']]];
+const REDTAG=['Red Tag Area',['Mark Red Tag (Unwanted Items Tagged & Isolated)']];
+const groups=m=>m==='ss'?[...SEIRI,REDTAG]:SEIRI;
+const num=(ti,i)=>(ti===4?5:ti+1)+'.'+(i+1);
+const SMARK=[['','Select'],['0','0 – Poor'],['1','1 – Medium'],['2','2 – Good'],['3','3 – Excellent']];
+const LISTS=[
+{name:'Seiri',title:'Seiri (Sorting)',dates:STEPS[0][2],box:'audSeiri',d:'sd',m:'ss',r:'sr',note:'Clutter-free environment in premises, inside offices, workplace, etc.; evidence of removal of unwanted items should be evident all round.'},
+{name:'Seiton',title:'Seiton (Set in Order)',dates:STEPS[1][2],box:'audSeiton',d:'td',m:'ts',r:'tr',note:'Every needed item has a marked place, is easy to find and is returned after use.'}
+];
+const opts=v=>SMARK.map(o=>`<option value="${o[0]}" ${(v||'')===o[0]?'selected':''}>${o[1]}</option>`).join('');
+const pct=(a,m)=>m?(100*a/m).toFixed(1)+' %':'—';
+function buildProc(){
+ G('audProc').innerHTML=A.proc.map((a,i)=>'<tr>'+['process','date','time','venue'].map(f=>`<td><input data-g="proc" data-i="${i}" data-k="${f}" value="${E(a[f]||'')}" style="min-width:${f==='process'?'170':'90'}px"></td>`).join('')+`<td class="no-print"><button class="danger" data-delp="${i}">Delete</button></td></tr>`).join('');
+}
+function buildList(L){
+ const d=(k,l,t)=>`<div><label>${l}</label><input type="${t||'text'}" data-g="${L.d}" data-k="${k}" value="${E(A[L.d][k]||'')}"></div>`;
+ G(L.box).innerHTML=`<div class="panel aud-sec"><h2><span>5S Audit Checklist – ${L.title}</span><small>${L.name} week ${L.dates}</small></h2><div class="grid">${d('plant','Plant / Section')}${d('date','Date of audit','date')}${d('auditors','Auditors\' name')}${d('scope','Audit scope / teams')}</div><div class="hint"><b>${L.note}</b><br>Marks: Poor = 0 · Medium = 1 · Good = 2 · Excellent = 3 (maximum 3 per item). Blank items are left out of the team maximum.</div></div>`+
+ groups(L.m).map((t,ti)=>`<div class="panel aud-sec"><h2><span>${E(t[0])}</span></h2><div class="table-wrap"><table class="aud-table"><thead><tr><th>No.</th><th>Description</th><th>Mark</th><th>Remarks</th></tr></thead><tbody>`+t[1].map((it,i)=>{const r=num(ti,i);return `<tr><td class="ref">${r}</td><td>${E(it)}</td><td><select class="score-sel" data-g="${L.m}" data-k="${r}">${opts(A[L.m][r])}</select></td><td><input class="rem-in" data-g="${L.r}" data-k="${r}" value="${E(A[L.r][r]||'')}" placeholder="Remarks"></td></tr>`}).join('')+`</tbody></table></div><div class="aud-tot" id="${L.box}T${ti}"></div></div>`).join('')+
+ `<div class="panel aud-sec"><h2><span>Total (${L.name})</span></h2><div class="aud-tot" id="${L.box}Tot"></div><p class="hint">Team score (%) = actual points earned ÷ maximum possible points for that team × 100</p><div class="grid"><div><label>Signature (name)</label><input data-g="${L.d}" data-k="sign" value="${E(A[L.d].sign||'')}"></div></div></div>`;
+}
+function calcList(m){
+ const L=LISTS.find(x=>x.m===m);let ta=0,tm=0;const rows=[];
+ groups(m).forEach((t,ti)=>{let act=0,sc=0;t[1].forEach((_,i)=>{const v=A[m][num(ti,i)]||'';if(v!==''){sc++;act+=Number(v)}});
+  const mx=sc*3;ta+=act;tm+=mx;rows.push([t[0],act,mx,pct(act,mx)]);
+  G(L.box+'T'+ti).innerHTML=`<span>Actual points earned: <b>${act}</b></span><span>Maximum possible points: <b>${mx}</b></span><span>Scored: <b>${sc}</b> of ${t[1].length}</span><span>${ti===4?'Red Tag':'Team '+(ti+1)} score: <b>${pct(act,mx)}</b></span>`});
+ G(L.box+'Tot').innerHTML=`<span>Actual points: <b>${ta}</b></span><span>Maximum possible: <b>${tm}</b></span><span>${L.name} score: <b>${pct(ta,tm)}</b></span>`;
+ rows.push(['Total ('+L.name+')',ta,tm,pct(ta,tm)]);return rows;
+}
+function buildTeams(){
+ G('audTeamScore').innerHTML=`<div class="panel aud-sec"><h2><span>Team scores – all weeks</span></h2><p class="hint">Give each team one mark per week: Poor 0 · Medium 1 · Good 2 · Excellent 3.</p><div class="table-wrap"><table style="min-width:640px"><thead><tr><th>Week</th>${TEAMS.map(t=>`<th>Team ${t[1]} – ${E(t[0])}</th>`).join('')}</tr></thead><tbody>`+
+ STEPS.map(w=>`<tr><td>${E(w[0])}</td>`+[1,2,3,4].map(t=>{const k=w[1]+'-'+t;return `<td><select data-g="ws" data-k="${k}">${opts(A.ws[k])}</select></td>`}).join('')+'</tr>').join('')+
+ `</tbody><tfoot id="audTeamTot"></tfoot></table></div></div>`;
+}
+function calcTeams(){
+ const r=[1,2,3,4].map(t=>{let a=0,n=0;STEPS.forEach(w=>{const v=A.ws[w[1]+'-'+t]||'';if(v!==''){a+=Number(v);n++}});return[a,n*3]});
+ const rows=[['Total points',...r.map(x=>x[0]+' / '+x[1])],['Score',...r.map(x=>pct(x[0],x[1]))]];
+ G('audTeamTot').innerHTML=rows.map(x=>'<tr>'+x.map(c=>`<td><b>${c}</b></td>`).join('')+'</tr>').join('');
+ return rows;
+}
+function init(){buildTop();buildActions();buildProc();LISTS.forEach(L=>{buildList(L);calcList(L.m)});buildTeams();calcTeams()}
+init();
+})();
+
+/* ===== ATTENDANCE TAB ===== */
+(function(){
+const KEY='sprayTrackerAttendance';
+const MEMBERS=['Viraj','Chalana','Nadith','Jananga','Chathuranga','Amila','Ashan','Damith','Ravindu','Pasindu'];
+const OPTS=['','Present','Absent','Leave'];
+const G=id=>document.getElementById(id);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D;try{D=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){D={}}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const date=()=>G('attDate').value;
+const rec=(d,m)=>((D[d]||{})[m])||{};
+function set(d,m,f,v){D[d]=D[d]||{};D[d][m]=D[d][m]||{};D[d][m][f]=v;const r=D[d][m];if(!r.day&&!r.night&&!r.remark)delete D[d][m];if(!Object.keys(D[d]).length)delete D[d];store()}
+function sel(m,f,v){return `<select data-m="${m}" data-f="${f}" class="${v?'at-'+v:''}">${OPTS.map(o=>`<option value="${o}" ${v===o?'selected':''}>${o||'—'}</option>`).join('')}</select>`}
+function render(){
+ const d=date();
+ G('attBody').innerHTML=d?MEMBERS.map(m=>{const r=rec(d,m);return `<tr><td><b>${E(m)}</b></td><td>${sel(m,'day',r.day||'')}</td><td>${sel(m,'night',r.night||'')}</td><td><input data-m="${m}" data-f="remark" value="${E(r.remark||'')}" placeholder="Optional" style="min-width:160px"></td></tr>`}).join(''):'<tr><td colspan="4">Select a date.</td></tr>';
+ totals();summary();
+}
+function totals(){
+ const d=date();const c=f=>{const o={Present:0,Absent:0,Leave:0};MEMBERS.forEach(m=>{const v=rec(d,m)[f];if(v)o[v]++});return o};
+ const a=c('day'),b=c('night');
+ G('attTot').innerHTML=`<span>Day shift – present: <b>${a.Present}</b> · absent: <b>${a.Absent}</b> · leave: <b>${a.Leave}</b></span><span>Night shift – present: <b>${b.Present}</b> · absent: <b>${b.Absent}</b> · leave: <b>${b.Leave}</b></span>`;
+}
+function summary(){
+ const from=G('attFrom').value,to=G('attTo').value;
+ const days=Object.keys(D).filter(d=>(!from||d>=from)&&(!to||d<=to));
+ G('attSummary').innerHTML=MEMBERS.map(m=>{let dp=0,np=0,ab=0,lv=0;days.forEach(d=>{const r=rec(d,m);[r.day,r.night].forEach(v=>{if(v==='Absent')ab++;if(v==='Leave')lv++});if(r.day==='Present')dp++;if(r.night==='Present')np++});return `<tr><td>${E(m)}</td><td>${dp}</td><td>${np}</td><td><b>${dp+np}</b></td><td>${ab}</td><td>${lv}</td></tr>`}).join('');
+}
+function onEdit(e){const el=e.target,m=el.dataset.m;if(!m||!date())return;set(date(),m,el.dataset.f,el.value);if(el.tagName==='SELECT')el.className=el.value?'at-'+el.value:'';totals();summary()}
+G('attendance').addEventListener('input',onEdit);G('attendance').addEventListener('change',onEdit);
+G('attDate').value=new Date().toISOString().slice(0,10);
+G('attDate').addEventListener('change',render);G('attFrom').addEventListener('change',summary);G('attTo').addEventListener('change',summary);
+const all=f=>{if(!date()){alert('Select a date.');return}MEMBERS.forEach(m=>set(date(),m,f,'Present'));render()};
+G('attDayAll').onclick=()=>all('day');G('attNightAll').onclick=()=>all('night');
+G('attClear').onclick=()=>{if(date()&&confirm('Clear all attendance entered for '+date()+'?')){delete D[date()];store();render()}};
+G('attExport').onclick=()=>{
+ const from=G('attFrom').value,to=G('attTo').value;const rows=[['Date','Member','Day shift','Night shift','Remarks']];
+ Object.keys(D).filter(d=>(!from||d>=from)&&(!to||d<=to)).sort().forEach(d=>MEMBERS.forEach(m=>{const r=rec(d,m);if(r.day||r.night||r.remark)rows.push([d,m,r.day||'',r.night||'',r.remark||''])}));
+ download('shift-attendance.csv',rows);
+};
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab==='attendance')render()}));
+render();
+})();
+</script>
+
+</body></html>
